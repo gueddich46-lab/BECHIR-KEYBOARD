@@ -1,8 +1,8 @@
-name: Build BECHIR KEYBOARD APK
+name: BECHIR KEYBOARD 2.0 - HD icon test
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [keyboard-icon-hd-test]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,5 +23,5 @@ jobs:
         run: gradle --no-daemon assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: BECHIR-KEYBOARD-debug-APK
+          name: BECHIR-KEYBOARD-HD-test
           path: app/build/outputs/apk/debug/*.apk
