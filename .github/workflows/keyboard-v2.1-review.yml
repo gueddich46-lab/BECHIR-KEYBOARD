@@ -1,0 +1,70 @@
+name: BECHIR KEYBOARD 2.1 - review only
+on:
+  push:
+    branches: [keyboard-v2.1-review]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Verify original store icon and input rules
+        run: |
+          set -euo pipefail
+          echo 'cff049b9e2819643221ce23f30377145f1c43287e870a84335b74d316a86c215  app/src/main/res/drawable-nodpi/bechir_store_keyboard_icon.png' | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/keyboard-test"
+          javac -encoding UTF-8 -d "$RUNNER_TEMP/keyboard-test" app/src/main/java/com/bechir/keyboard/KeyboardRules.java tests/KeyboardRulesTest.java
+          java -cp "$RUNNER_TEMP/keyboard-test" com.bechir.keyboard.KeyboardRulesTest
+          python3 -m pip install --quiet pillow
+          python3 scripts/generate_icons.py
+      - name: Build review and unsigned release
+        run: gradle --no-daemon assembleDebug assembleRelease --stacktrace
+      - name: Check package details and icon pixels
+        run: |
+          set -euo pipefail
+          mkdir -p review
+          cp app/build/outputs/apk/debug/app-debug.apk review/BECHIR-KEYBOARD-2.1-review.apk
+          cp app/build/outputs/apk/release/app-release-unsigned.apk review/BECHIR-KEYBOARD-2.1-unsigned.apk
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          if [ ! -x "$BT/aapt" ]; then BT="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1 | xargs dirname)"; fi
+          "$BT/aapt" dump badging review/BECHIR-KEYBOARD-2.1-review.apk | tee review/debug-info.txt
+          "$BT/aapt" dump badging review/BECHIR-KEYBOARD-2.1-unsigned.apk | tee review/release-info.txt
+          grep -q "package: name='com.bechir.keyboard' versionCode='12' versionName='2.1'" review/debug-info.txt
+          grep -q "package: name='com.bechir.keyboard' versionCode='12' versionName='2.1'" review/release-info.txt
+          if grep -q "android.permission.INTERNET" review/release-info.txt; then exit 1; fi
+          if grep -q 'application-debuggable' review/release-info.txt; then exit 1; fi
+          "$BT/apksigner" verify --print-certs review/BECHIR-KEYBOARD-2.1-review.apk | tee review/debug-signature.txt
+          if "$BT/apksigner" verify review/BECHIR-KEYBOARD-2.1-unsigned.apk 2>/dev/null; then echo 'Release should be unsigned'; exit 1; fi
+          python3 - <<'PY'
+          from PIL import Image, ImageChops
+          from io import BytesIO
+          from pathlib import Path
+          from zipfile import ZipFile
+          original=Image.open('app/src/main/res/drawable-nodpi/bechir_store_keyboard_icon.png').convert('RGBA')
+          for apk in Path('review').glob('*.apk'):
+              with ZipFile(apk) as z:
+                  files=[n for n in z.namelist() if n.endswith('/bechir_store_keyboard_icon.png')]
+                  assert len(files)==1,files
+                  image=Image.open(BytesIO(z.read(files[0]))).convert('RGBA')
+                  assert image.size==original.size and image.tobytes()==original.tobytes(),apk
+                  print(apk.name,'icon pixels identical')
+          PY
+          sha256sum review/*.apk > review/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BECHIR-KEYBOARD-2.1-REVIEW-ONLY
+          path: review/
+          if-no-files-found: error
+          retention-days: 14
