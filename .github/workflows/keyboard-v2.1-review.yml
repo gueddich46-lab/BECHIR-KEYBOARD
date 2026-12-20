@@ -48,16 +48,19 @@ jobs:
           "$BT/apksigner" verify --print-certs review/BECHIR-KEYBOARD-2.1-review.apk | tee review/debug-signature.txt
           if "$BT/apksigner" verify review/BECHIR-KEYBOARD-2.1-unsigned.apk 2>/dev/null; then echo 'Release should be unsigned'; exit 1; fi
           python3 - <<'PY'
-          from PIL import Image, ImageChops
+          from PIL import Image
           from io import BytesIO
           from pathlib import Path
           from zipfile import ZipFile
+          import re
           original=Image.open('app/src/main/res/drawable-nodpi/bechir_store_keyboard_icon.png').convert('RGBA')
           for apk in Path('review').glob('*.apk'):
+              info=Path('review/release-info.txt' if 'unsigned' in apk.name else 'review/debug-info.txt').read_text()
+              paths=set(re.findall(r"^application-icon-\d+:'([^']+)'",info,re.M))
+              paths.update(re.findall(r"^launchable-activity:.*? icon='([^']+)'",info,re.M))
+              assert len(paths)==1,paths
               with ZipFile(apk) as z:
-                  files=[n for n in z.namelist() if n.endswith('/bechir_store_keyboard_icon.png')]
-                  assert len(files)==1,files
-                  image=Image.open(BytesIO(z.read(files[0]))).convert('RGBA')
+                  image=Image.open(BytesIO(z.read(next(iter(paths))))).convert('RGBA')
                   assert image.size==original.size and image.tobytes()==original.tobytes(),apk
                   print(apk.name,'icon pixels identical')
           PY
