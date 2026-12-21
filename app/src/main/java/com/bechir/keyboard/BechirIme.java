@@ -37,18 +37,22 @@ public class BechirIme extends InputMethodService {
  private void draw(){
   stopRepeat();root.removeAllViews();
   LinearLayout bar=new LinearLayout(this);bar.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);bar.setGravity(Gravity.CENTER_VERTICAL);bar.setPadding(dp(8),dp(1),dp(8),dp(3));
-  if(arabic()&&!symbols){
-   TextView marksButton=new TextView(this);marksButton.setText(marks?"حروف":"تشكيل");marksButton.setTextColor(0xffB9FAFF);marksButton.setTextSize(14);marksButton.setGravity(Gravity.CENTER);marksButton.setBackground(bg(0xff0A6D80,0xff085767,9,0xff68B0BB));
-   marksButton.setOnClickListener(v->{marks=!marks;activeVariants=null;refreshKeys();});bar.addView(marksButton,new LinearLayout.LayoutParams(dp(58),height(39)));
-  }
-  LinearLayout heading=new LinearLayout(this);heading.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);heading.setOrientation(LinearLayout.HORIZONTAL);heading.setGravity(Gravity.CENTER);heading.setBaselineAligned(false);
+  LinearLayout heading=new LinearLayout(this);heading.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);heading.setOrientation(LinearLayout.HORIZONTAL);heading.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);heading.setBaselineAligned(false);
   heading.setContentDescription("BECHIR — B والروبوت");
   ImageView brand=new ImageView(this);brand.setImageResource(R.drawable.bechir_signature_b);brand.setScaleType(ImageView.ScaleType.FIT_CENTER);brand.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
   heading.addView(brand,new LinearLayout.LayoutParams(height(35),height(42)));
   ImageView robot=new SignatureRobot(this);robot.setImageResource(R.drawable.bechir_signature_robot);robot.setScaleType(ImageView.ScaleType.FIT_CENTER);robot.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
   LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(height(26),height(34));rp.leftMargin=dp(4);heading.addView(robot,rp);
   bar.addView(heading,new LinearLayout.LayoutParams(0,height(48),1));
-  TextView lang=new TextView(this);lang.setText(KeyboardRules.languageName(language));lang.setTextColor(0xffB9FAFF);lang.setTextSize(16);lang.setGravity(Gravity.CENTER);bar.addView(lang,new LinearLayout.LayoutParams(dp(40),height(39)));root.addView(bar);
+  boolean showMarks=arabic()&&!symbols;
+  LinearLayout controls=new LinearLayout(this);controls.setOrientation(LinearLayout.VERTICAL);controls.setGravity(Gravity.CENTER);controls.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+  TextView lang=new TextView(this);lang.setText(KeyboardRules.languageName(language));lang.setTextColor(0xffB9FAFF);lang.setTextSize(16);lang.setGravity(Gravity.CENTER);lang.setIncludeFontPadding(false);lang.setSingleLine(true);lang.setAutoSizeTextTypeUniformWithConfiguration(10,16,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+  controls.addView(lang,new LinearLayout.LayoutParams(-1,showMarks?dp(19):height(39)));
+  if(showMarks){
+   TextView marksButton=new TextView(this);marksButton.setText(marks?"حروف":"تشكيل");marksButton.setTextColor(0xffB9FAFF);marksButton.setTextSize(14);marksButton.setGravity(Gravity.CENTER);marksButton.setBackground(bg(0xff0A6D80,0xff085767,9,0xff68B0BB));
+   marksButton.setOnClickListener(v->{marks=!marks;activeVariants=null;refreshKeys();});controls.addView(marksButton,new LinearLayout.LayoutParams(-1,height(39)));
+  }
+  bar.addView(controls,new LinearLayout.LayoutParams(dp(58),-2));root.addView(bar);
   if(true){
    LinearLayout options=new LinearLayout(this);options.setGravity(Gravity.CENTER);options.setPadding(dp(10),dp(4),dp(10),dp(4));
    for(String option:(activeVariants==null?"":activeVariants).split(",")){
