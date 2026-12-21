@@ -2,4 +2,5 @@
 <input-method xmlns:android="http://schemas.android.com/apk/res/android">
     <subtype android:imeSubtypeLocale="ar" android:imeSubtypeMode="keyboard" android:label="العربية" />
     <subtype android:imeSubtypeLocale="fr" android:imeSubtypeMode="keyboard" android:label="Français" />
+    <subtype android:imeSubtypeLocale="en" android:imeSubtypeMode="keyboard" android:label="English" />
 </input-method>

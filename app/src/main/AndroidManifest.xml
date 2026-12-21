@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:label="كيبورد بشير" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false" android:icon="@drawable/app_icon">
-        <activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
-        <service android:name=".BechirIme" android:label="كيبورد بشير" android:permission="android.permission.BIND_INPUT_METHOD" android:exported="true">
+    <application android:label="كيبورد بشير" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false" android:icon="@drawable/bechir_store_keyboard_icon" android:roundIcon="@drawable/bechir_store_keyboard_icon">
+        <activity android:name=".MainActivity" android:icon="@drawable/bechir_store_keyboard_icon" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
+        <service android:name=".BechirIme" android:icon="@drawable/bechir_store_keyboard_icon" android:label="كيبورد بشير" android:permission="android.permission.BIND_INPUT_METHOD" android:exported="true">
             <intent-filter><action android:name="android.view.InputMethod"/></intent-filter>
             <meta-data android:name="android.view.im" android:resource="@xml/method"/>
         </service>
