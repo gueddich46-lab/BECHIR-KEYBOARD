@@ -23,7 +23,7 @@ jobs:
       - name: Verify original store icon and input rules
         run: |
           set -euo pipefail
-          echo 'cff049b9e2819643221ce23f30377145f1c43287e870a84335b74d316a86c215  app/src/main/res/drawable-nodpi/bechir_store_keyboard_icon.png' | sha256sum -c -
+          echo '44f2a5130964637b1dceec51e2f184597c721fe2034a1d37239a37b7a3ee23ff  app/src/main/res/drawable-nodpi/bechir_store_keyboard_icon.webp' | sha256sum -c -
           mkdir -p "$RUNNER_TEMP/keyboard-test"
           javac -encoding UTF-8 -d "$RUNNER_TEMP/keyboard-test" app/src/main/java/com/bechir/keyboard/KeyboardRules.java tests/KeyboardRulesTest.java
           java -cp "$RUNNER_TEMP/keyboard-test" com.bechir.keyboard.KeyboardRulesTest
@@ -52,7 +52,7 @@ jobs:
           from pathlib import Path
           from zipfile import ZipFile
           import re
-          original=Image.open('app/src/main/res/drawable-nodpi/bechir_store_keyboard_icon.png').convert('RGBA')
+          original=Image.open('app/src/main/res/drawable-nodpi/bechir_store_keyboard_icon.webp').convert('RGBA')
           for apk in Path('review').glob('*.apk'):
               info=Path('review/release-info.txt' if 'unsigned' in apk.name else 'review/debug-info.txt').read_text()
               paths=set(re.findall(r"^application-icon-\d+:'([^']+)'",info,re.M))
