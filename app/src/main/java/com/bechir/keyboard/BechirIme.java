@@ -72,10 +72,14 @@ public class BechirIme extends InputMethodService {
  }
  private final class SignatureRobot extends ImageView {
   private ObjectAnimator floating;
+  private boolean blinking=false;
+  private final Runnable openEyes=new Runnable(){public void run(){setImageResource(R.drawable.bechir_signature_robot);if(blinking)postDelayed(closeEyes,2700);}};
+  private final Runnable closeEyes=new Runnable(){public void run(){if(!blinking)return;setImageResource(R.drawable.bechir_signature_robot_blink);postDelayed(openEyes,140);}};
   SignatureRobot(android.content.Context context){super(context);}
   private void stopFloating(){if(floating!=null){floating.cancel();floating=null;}setTranslationY(0);}
-  @Override public void onVisibilityAggregated(boolean visible){super.onVisibilityAggregated(visible);if(!visible){stopFloating();return;}if(floating==null&&ValueAnimator.areAnimatorsEnabled()){floating=ObjectAnimator.ofFloat(this,View.TRANSLATION_Y,0f,-dp(2));floating.setDuration(1100);floating.setRepeatMode(ValueAnimator.REVERSE);floating.setRepeatCount(ValueAnimator.INFINITE);floating.start();}}
-  @Override protected void onDetachedFromWindow(){stopFloating();super.onDetachedFromWindow();}
+  private void stopBlinking(){blinking=false;removeCallbacks(openEyes);removeCallbacks(closeEyes);setImageResource(R.drawable.bechir_signature_robot);}
+  @Override public void onVisibilityAggregated(boolean visible){super.onVisibilityAggregated(visible);if(!visible){stopFloating();stopBlinking();return;}if(ValueAnimator.areAnimatorsEnabled()){if(floating==null){floating=ObjectAnimator.ofFloat(this,View.TRANSLATION_Y,0f,-dp(2));floating.setDuration(1100);floating.setRepeatMode(ValueAnimator.REVERSE);floating.setRepeatCount(ValueAnimator.INFINITE);floating.start();}if(!blinking){blinking=true;postDelayed(closeEyes,1900);}}}
+  @Override protected void onDetachedFromWindow(){stopBlinking();stopFloating();super.onDetachedFromWindow();}
  }
  private void addRow(String[] keys){addRow(keys,height(49));}
  private void addRow(String[] keys,int height){LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER);for(int i=0;i<keys.length;i++){String k=keys[i];addKey(row,k,1f,k.equals("⌫")?0xff08778B:RAINBOW[(i+root.getChildCount()*3)%RAINBOW.length],height,true);}root.addView(row);}
