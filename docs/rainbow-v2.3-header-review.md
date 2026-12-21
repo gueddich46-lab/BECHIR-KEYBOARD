@@ -1,0 +1,1 @@
+Owner requested visual polish after device screenshot: marks button on left, English and Arabic titles on same horizontal line, AR indicator on right. Responsive autosizing. Preserve all existing rainbow keys, logic, icon and reserved variants strip. Increment version 2.3 code 14 for review only. No publication.

@@ -33,13 +33,17 @@ public class BechirIme extends InputMethodService {
  @Override public View onCreateInputView(){root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(4),dp(5),dp(4),dp(landscape()?8:26));root.setBackground(bg(0xff064452,0xff052D3D,17,0xff24899A));draw();return root;}
  private void draw(){
   stopRepeat();root.removeAllViews();
-  LinearLayout bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);bar.setPadding(dp(8),dp(1),dp(8),dp(3));
-  LinearLayout heading=new LinearLayout(this);heading.setOrientation(LinearLayout.VERTICAL);heading.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);TextView name=new TextView(this);name.setText("⌨  كيبورد بشير");name.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);name.setTextColor(Color.WHITE);name.setTextSize(22);name.setTypeface(Typeface.DEFAULT,Typeface.BOLD);heading.addView(name);TextView sub=new TextView(this);sub.setText("Bechir Keyboard");sub.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);sub.setTextSize(10);sub.setTextColor(0xffA6EBF2);heading.addView(sub);bar.addView(heading,new LinearLayout.LayoutParams(0,height(48),1));
-  TextView lang=new TextView(this);lang.setText(KeyboardRules.languageName(language));lang.setTextColor(0xffB9FAFF);lang.setTextSize(16);lang.setGravity(Gravity.CENTER);if(arabic()&&!symbols){
+  LinearLayout bar=new LinearLayout(this);bar.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);bar.setGravity(Gravity.CENTER_VERTICAL);bar.setPadding(dp(8),dp(1),dp(8),dp(3));
+  if(arabic()&&!symbols){
    TextView marksButton=new TextView(this);marksButton.setText(marks?"حروف":"تشكيل");marksButton.setTextColor(0xffB9FAFF);marksButton.setTextSize(14);marksButton.setGravity(Gravity.CENTER);marksButton.setBackground(bg(0xff0A6D80,0xff085767,9,0xff68B0BB));
    marksButton.setOnClickListener(v->{marks=!marks;activeVariants=null;refreshKeys();});bar.addView(marksButton,new LinearLayout.LayoutParams(dp(58),height(39)));
   }
-  bar.addView(lang,new LinearLayout.LayoutParams(dp(40),height(39)));root.addView(bar);
+  LinearLayout heading=new LinearLayout(this);heading.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);heading.setOrientation(LinearLayout.HORIZONTAL);heading.setGravity(Gravity.CENTER);heading.setBaselineAligned(true);
+  TextView sub=new TextView(this);sub.setText("Bechir Keyboard");sub.setTextDirection(View.TEXT_DIRECTION_LTR);sub.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);sub.setTextColor(0xffA6EBF2);sub.setTypeface(Typeface.DEFAULT,Typeface.BOLD);sub.setSingleLine(true);sub.setAutoSizeTextTypeUniformWithConfiguration(10,18,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+  TextView name=new TextView(this);name.setText("⌨ كيبورد بشير");name.setTextDirection(View.TEXT_DIRECTION_RTL);name.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);name.setTextColor(Color.WHITE);name.setTypeface(Typeface.DEFAULT,Typeface.BOLD);name.setSingleLine(true);name.setAutoSizeTextTypeUniformWithConfiguration(10,18,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+  LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(0,height(48),1);ep.setMargins(dp(4),0,dp(3),0);heading.addView(sub,ep);
+  LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(0,height(48),1);ap.setMargins(dp(3),0,dp(4),0);heading.addView(name,ap);bar.addView(heading,new LinearLayout.LayoutParams(0,height(48),1));
+  TextView lang=new TextView(this);lang.setText(KeyboardRules.languageName(language));lang.setTextColor(0xffB9FAFF);lang.setTextSize(16);lang.setGravity(Gravity.CENTER);bar.addView(lang,new LinearLayout.LayoutParams(dp(40),height(39)));root.addView(bar);
   if(true){
    LinearLayout options=new LinearLayout(this);options.setGravity(Gravity.CENTER);options.setPadding(dp(10),dp(4),dp(10),dp(4));
    for(String option:(activeVariants==null?"":activeVariants).split(",")){

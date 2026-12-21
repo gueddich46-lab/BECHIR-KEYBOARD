@@ -1,4 +1,4 @@
-name: BECHIR KEYBOARD Rainbow 2.2 - review only
+name: BECHIR KEYBOARD Rainbow 2.3 - review only
 on:
   push:
     branches: [keyboard-rainbow-v2.2-review]
@@ -34,18 +34,18 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p review
-          cp app/build/outputs/apk/debug/app-debug.apk review/BECHIR-KEYBOARD-2.2-review.apk
-          cp app/build/outputs/apk/release/app-release-unsigned.apk review/BECHIR-KEYBOARD-2.2-unsigned.apk
+          cp app/build/outputs/apk/debug/app-debug.apk review/BECHIR-KEYBOARD-2.3-review.apk
+          cp app/build/outputs/apk/release/app-release-unsigned.apk review/BECHIR-KEYBOARD-2.3-unsigned.apk
           BT="$ANDROID_HOME/build-tools/35.0.0"
           if [ ! -x "$BT/aapt" ]; then BT="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1 | xargs dirname)"; fi
-          "$BT/aapt" dump badging review/BECHIR-KEYBOARD-2.2-review.apk | tee review/debug-info.txt
-          "$BT/aapt" dump badging review/BECHIR-KEYBOARD-2.2-unsigned.apk | tee review/release-info.txt
-          grep -q "package: name='com.bechir.keyboard' versionCode='13' versionName='2.2'" review/debug-info.txt
-          grep -q "package: name='com.bechir.keyboard' versionCode='13' versionName='2.2'" review/release-info.txt
+          "$BT/aapt" dump badging review/BECHIR-KEYBOARD-2.3-review.apk | tee review/debug-info.txt
+          "$BT/aapt" dump badging review/BECHIR-KEYBOARD-2.3-unsigned.apk | tee review/release-info.txt
+          grep -q "package: name='com.bechir.keyboard' versionCode='14' versionName='2.3'" review/debug-info.txt
+          grep -q "package: name='com.bechir.keyboard' versionCode='14' versionName='2.3'" review/release-info.txt
           if grep -q "android.permission.INTERNET" review/release-info.txt; then exit 1; fi
           if grep -q 'application-debuggable' review/release-info.txt; then exit 1; fi
-          "$BT/apksigner" verify --print-certs review/BECHIR-KEYBOARD-2.2-review.apk | tee review/debug-signature.txt
-          if "$BT/apksigner" verify review/BECHIR-KEYBOARD-2.2-unsigned.apk 2>/dev/null; then echo 'Release should be unsigned'; exit 1; fi
+          "$BT/apksigner" verify --print-certs review/BECHIR-KEYBOARD-2.3-review.apk | tee review/debug-signature.txt
+          if "$BT/apksigner" verify review/BECHIR-KEYBOARD-2.3-unsigned.apk 2>/dev/null; then echo 'Release should be unsigned'; exit 1; fi
           python3 - <<'PY'
           from PIL import Image
           from io import BytesIO
@@ -66,7 +66,7 @@ jobs:
           sha256sum review/*.apk > review/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: BECHIR-KEYBOARD-2.2-REVIEW-ONLY
+          name: BECHIR-KEYBOARD-2.3-REVIEW-ONLY
           path: review/
           if-no-files-found: error
           retention-days: 14
