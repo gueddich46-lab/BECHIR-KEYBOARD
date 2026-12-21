@@ -11,6 +11,9 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.ImageView;
+import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
 import android.widget.PopupWindow;
 import android.graphics.drawable.ColorDrawable;
 import java.util.Locale;
@@ -38,11 +41,13 @@ public class BechirIme extends InputMethodService {
    TextView marksButton=new TextView(this);marksButton.setText(marks?"حروف":"تشكيل");marksButton.setTextColor(0xffB9FAFF);marksButton.setTextSize(14);marksButton.setGravity(Gravity.CENTER);marksButton.setBackground(bg(0xff0A6D80,0xff085767,9,0xff68B0BB));
    marksButton.setOnClickListener(v->{marks=!marks;activeVariants=null;refreshKeys();});bar.addView(marksButton,new LinearLayout.LayoutParams(dp(58),height(39)));
   }
-  LinearLayout heading=new LinearLayout(this);heading.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);heading.setOrientation(LinearLayout.HORIZONTAL);heading.setGravity(Gravity.CENTER);heading.setBaselineAligned(true);
-  TextView sub=new TextView(this);sub.setText("Bechir Keyboard");sub.setTextDirection(View.TEXT_DIRECTION_LTR);sub.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);sub.setTextColor(0xffA6EBF2);sub.setTypeface(Typeface.DEFAULT,Typeface.BOLD);sub.setSingleLine(true);sub.setAutoSizeTextTypeUniformWithConfiguration(10,18,1,android.util.TypedValue.COMPLEX_UNIT_SP);
-  TextView name=new TextView(this);name.setText("⌨ كيبورد بشير");name.setTextDirection(View.TEXT_DIRECTION_RTL);name.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);name.setTextColor(Color.WHITE);name.setTypeface(Typeface.DEFAULT,Typeface.BOLD);name.setSingleLine(true);name.setAutoSizeTextTypeUniformWithConfiguration(10,18,1,android.util.TypedValue.COMPLEX_UNIT_SP);
-  LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(0,height(48),1);ep.setMargins(dp(4),0,dp(3),0);heading.addView(sub,ep);
-  LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(0,height(48),1);ap.setMargins(dp(3),0,dp(4),0);heading.addView(name,ap);bar.addView(heading,new LinearLayout.LayoutParams(0,height(48),1));
+  LinearLayout heading=new LinearLayout(this);heading.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);heading.setOrientation(LinearLayout.HORIZONTAL);heading.setGravity(Gravity.CENTER);heading.setBaselineAligned(false);
+  heading.setContentDescription("BECHIR — B والروبوت");
+  ImageView brand=new ImageView(this);brand.setImageResource(R.drawable.bechir_signature_b);brand.setScaleType(ImageView.ScaleType.FIT_CENTER);brand.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+  heading.addView(brand,new LinearLayout.LayoutParams(height(35),height(42)));
+  ImageView robot=new SignatureRobot(this);robot.setImageResource(R.drawable.bechir_signature_robot);robot.setScaleType(ImageView.ScaleType.FIT_CENTER);robot.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+  LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(height(26),height(34));rp.leftMargin=dp(4);heading.addView(robot,rp);
+  bar.addView(heading,new LinearLayout.LayoutParams(0,height(48),1));
   TextView lang=new TextView(this);lang.setText(KeyboardRules.languageName(language));lang.setTextColor(0xffB9FAFF);lang.setTextSize(16);lang.setGravity(Gravity.CENTER);bar.addView(lang,new LinearLayout.LayoutParams(dp(40),height(39)));root.addView(bar);
   if(true){
    LinearLayout options=new LinearLayout(this);options.setGravity(Gravity.CENTER);options.setPadding(dp(10),dp(4),dp(10),dp(4));
@@ -64,6 +69,13 @@ public class BechirIme extends InputMethodService {
   else{addRow(new String[]{"q","w","e","r","t","y","u","i","o","p"});addRow(new String[]{"a","s","d","f","g","h","j","k","l"});addRow(new String[]{"⇧","z","x","c","v","b","n","m","⌫"});}
   LinearLayout bottom=new LinearLayout(this);bottom.setGravity(Gravity.CENTER);bottom.setPadding(0,dp(4),0,dp(landscape()?3:11));
   addKey(bottom,symbols?(arabic()?"أبج":"ABC"):"123",1.8f,0xff0A6D80);addKey(bottom,"🌐",.9f,0xff0A6D80);addKey(bottom,".",.65f,0xff116C7A);addKey(bottom,arabic()?"العربية":language==1?"espace":"space",3.9f,0xff168A9C);addKey(bottom,arabic()?"؟":"?",.7f,0xff116C7A);addKey(bottom,"↵",1.1f,0xff17B1C5);root.addView(bottom);
+ }
+ private final class SignatureRobot extends ImageView {
+  private ObjectAnimator floating;
+  SignatureRobot(android.content.Context context){super(context);}
+  private void stopFloating(){if(floating!=null){floating.cancel();floating=null;}setTranslationY(0);}
+  @Override public void onVisibilityAggregated(boolean visible){super.onVisibilityAggregated(visible);if(!visible){stopFloating();return;}if(floating==null&&ValueAnimator.areAnimatorsEnabled()){floating=ObjectAnimator.ofFloat(this,View.TRANSLATION_Y,0f,-dp(2));floating.setDuration(1100);floating.setRepeatMode(ValueAnimator.REVERSE);floating.setRepeatCount(ValueAnimator.INFINITE);floating.start();}}
+  @Override protected void onDetachedFromWindow(){stopFloating();super.onDetachedFromWindow();}
  }
  private void addRow(String[] keys){addRow(keys,height(49));}
  private void addRow(String[] keys,int height){LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER);for(int i=0;i<keys.length;i++){String k=keys[i];addKey(row,k,1f,k.equals("⌫")?0xff08778B:RAINBOW[(i+root.getChildCount()*3)%RAINBOW.length],height,true);}root.addView(row);}
